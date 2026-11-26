@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "provenance": "PAPER_SPEC_PLUS_UR5_ADAPTATION",
+  "paper": {
+    "arxiv": "2603.09882v2",
+    "official_training_code_available": false
+  },
+  "training_enabled": false,
+  "robot": {
+    "simulation_target": "UR5e",
+    "policy_dof": 6,
+    "lab_controller_verified_model": "UR5",
+    "lab_model_matches_simulation_target": false,
+    "deployment_blocked_until_model_confirmed": true
+  },
+  "asset_dataset": {
+    "repo_id": "Steve3zz/DAPL-dataset",
+    "audited_sha": "1645ac5c9448ba2aebc732a2df95c70fe17951e1",
+    "reported_bytes": 153407094927,
+    "classification": "STATIC_SIMULATION_ASSETS_ONLY",
+    "usable_for_scene_assets": true,
+    "usable_for_world_model_supervision": false,
+    "usable_for_ur5_policy_supervision": false,
+    "readme_present": false,
+    "license_present": false,
+    "license_confirmed": false,
+    "local_root": null
+  },
+  "observation": {
+    "object_points": [512, 7],
+    "environment_points": [512, 7],
+    "end_effector_points": [256, 7],
+    "point_features": ["x", "y", "z", "mass_per_point", "vx", "vy", "vz"],
+    "hand_state": 9,
+    "robot_state": 12,
+    "relative_goal_pose": 9,
+    "physics_parameters_sim_only": 5,
+    "previous_action": 6
+  },
+  "world_model": {
+    "prediction_dt_s": 0.1,
+    "conditioning_action": "end_effector_flow",
+    "conditioning_action_dimension": 3,
+    "patches": {
+      "object": 16,
+      "environment": 16,
+      "end_effector": 8,
+      "neighbors": 32
+    },
+    "encoder": {
+      "type": "ViT",
+      "blocks": 12,
+      "heads": 8,
+      "hidden_dimension": 128
+    },
+    "decoder_cross_attention_layers": 1,
+    "loss_weights": {
+      "position": 1.0,
+      "velocity": 1.0,
+      "velocity_variance": 100.0
+    },
+    "update_steps_per_curriculum_round": 500000,
+    "optimizer": {
+      "provenance": "UR5_ADAPTATION_UNREPORTED_BY_PAPER",
+      "name": "AdamW",
+      "learning_rate": 0.0001
+    }
+  },
+  "policy": {
+    "output": "normalized_joint_position_residual",
+    "action_dimension": 6,
+    "dynamics_encoder_frozen_during_ppo": true,
+    "fusion_mlp": [512, 256, 128],
+    "actor_hidden": [64],
+    "critic_hidden": [64],
+    "distribution": "Gaussian_with_learned_log_std"
+  },
+  "ppo": {
+    "implementation": "rsl_rl",
+    "value_loss_coefficient": 0.5,
+    "use_clipped_value_loss": true,
+    "clip_parameter": 0.3,
+    "entropy_coefficient": 0.006,
+    "learning_epochs": 8,
+    "mini_batches": 8,
+    "learning_rate": 0.00005,
+    "learning_rate_schedule": "adaptive",
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "desired_kl": 0.016,
+    "max_gradient_norm": 1.0,
+    "paper_parallel_environments": 2048,
+    "paper_hardware": "8x NVIDIA L40",
+    "local_smoke_test_environments": 64,
+    "local_smoke_test_provenance": "UR5_ADAPTATION_RESOURCE_DOWNSCALE"
+  },
+  "curriculum": {
+    "initial_policy": "train_from_scratch_without_pretrained_dynamics_representation",
+    "approximate_ppo_steps_per_stage": 20000,
+    "rollout_interaction_steps_per_round": 60000,
+    "world_model_steps_per_round": 500000,
+    "reported_rounds_in_ablation": 3,
+    "stop_condition": "policy_and_validation_loss_converged",
+    "action_scale": {
+      "start_rad": 0.1,
+      "end_rad": 0.01,
+      "schedule": "linear",
+      "schedule_provenance": "UR5_ADAPTATION_BECAUSE_PAPER_DOES_NOT_REPORT_DURATION"
+    }
+  },
+  "scene_generation": {
+    "simulator": "Isaac Lab with PhysX",
+    "episode_steps": 300,
+    "asset_max_vertices": 50000,
+    "asset_max_bytes": 5000000,
+    "stable_orientation_candidates_max": 64,
+    "target_initial_x_m": [-0.15, 0.15],
+    "target_initial_y_m": [-0.3, 0.3],
+    "goal_pairs_per_scene": 16,
+    "minimum_planar_goal_displacement_m": 0.15,
+    "difficulty": {
+      "sparse": {"large_obstacles": 1, "small_obstacles": 2, "targets": 1},
+      "moderate": {"large_obstacles": 3, "small_obstacles": 4, "targets": 1},
+      "dense": {"large_obstacles": 5, "small_obstacles": 6, "targets": 1}
+    }
+  },
+  "reward": {
+    "contact_sigma": 0.1,
+    "near_distance_m": 0.1,
+    "coarse_sigma": 0.6,
+    "fine_sigma": 0.3,
+    "weights": {
+      "contact": 1.0,
+      "goal": 5.0,
+      "goal_fine": 16.0,
+      "success": 2000.0
+    },
+    "success_planar_position_m": 0.05,
+    "success_rotation_rad": 0.1,
+    "obstacle_displacement_normalizer": null,
+    "obstacle_rotation_normalizer": null,
+    "missing_values_note": "d_max and theta_max are used by the paper but not numerically reported"
+  },
+  "sim_to_real": {
+    "student_input_noise_sigma": 0.05,
+    "teacher_uses_privileged_physics": true,
+    "student_matches_teacher_latent_and_actions": true,
+    "velocity_estimation": "consecutive_pose_difference_plus_EKF",
+    "paper_perception": ["SAM2", "XMem", "FoundationPose"],
+    "paper_cameras": 3,
+    "paper_robot": "Franka Research 3",
+    "ur_impedance_controller_implemented": false
+  }
+}
