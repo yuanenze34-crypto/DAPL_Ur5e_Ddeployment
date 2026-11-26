@@ -1,39 +1,39 @@
-# DAPL UR5e Deployment — 工作快照
+# DAPL UR5e Deployment — Development Snapshot
 
-整理日期：2026-11-26。此仓库保存当前仿真、适配代码与验证边界；尚未完成 DAPL 论文复现或真实 UR5e 部署。
+Snapshot date: November 26, 2026. This repository contains the current simulation setup, adaptation code, and validation status. Reproduction of the DAPL paper and deployment on a physical UR5e are not yet complete.
 
-## 当前状态
+## Current Status
 
-| 部分 | 已完成 | 尚未完成 |
+| Component | Completed | Remaining |
 | --- | --- | --- |
-| `author_release/` | Franka Panda 非抓取模板；单环境两步零动作验证；公开权重单回合推理 | UR5e 替换、多物体 DAPL 场景、完整训练验证 |
-| `dapl_ur5/` | 历史 UR5e 六轴到点基线；接口、动作约束、论文结构模型原型 | 基于真实交互数据的世界模型训练、动力学表示与 PPO 完整闭环 |
-| 实机 | 本机保存了标定检查和用户报告的抓方块验证 | 新策略的感知、接触控制和实机闭环 |
+| `author_release/` | Franka Panda non-prehensile template; two zero-action steps in a single environment; one evaluation episode with the public checkpoint | UR5e integration, multi-object DAPL scenes, and full training validation |
+| `dapl_ur5/` | Historical six-axis UR5e reaching baseline; interfaces, action constraints, and model prototypes based on the paper | World-model training on collected interaction data and the complete dynamics-representation/PPO training loop |
+| Physical robot | Calibration checks retained locally and a user-reported successful block grasp | Perception, contact control, and closed-loop execution with the new policy |
 
-`model_624.pt` 是旧 UR5e 到点基线。`model_46000.pt` 是作者公开的 Franka CORN/ICP 策略；它们均不是已经训练完成的 UR5e DAPL 策略。权重不包含在本 Git 仓库内。
+`model_624.pt` is the historical UR5e reaching baseline. `model_46000.pt` is the authors' publicly released Franka CORN/ICP policy. Neither is a trained UR5e DAPL policy. Model weights are not included in this Git repository.
 
-2026-11-20 的本地验证：Franka 观测为 1580 维、动作为 7 维；公开权重单回合脚本记录 1/1 成功，仅证明最小端到端执行。旧 UR5e 基线 600 步检查输出有限，平均位置误差 0.242364 m，平均姿态误差 2.237203 rad；该统计包含初始状态与重置。
+Local validation on November 20, 2026: the Franka task used 1,580-dimensional observations and 7-dimensional actions. The evaluation script reported one success in one episode with the public checkpoint; this demonstrates minimal end-to-end execution, not a reliable success-rate estimate. A 600-step check of the historical UR5e baseline produced finite outputs, with a mean position error of 0.242364 m and a mean orientation error of 2.237203 rad. These statistics include initial states and resets.
 
-## 当前场景
+## Current Scene
 
-![Franka 场景几何预览](docs/current_environment_geometry.png)
+![Geometry preview of the current Franka scene](docs/current_environment_geometry.png)
 
-此图来自 2026-11-21 加载的实际 USD 网格和物理位姿。灰色为 Franka，橙色为目标物体。这是软件生成的几何预览，不是 RTX 截图；当时 RTX 渲染启动崩溃，尚未解决。当前公开非抓取任务没有替换成 UR5e。
+This image was generated from the actual USD meshes and physics poses loaded on November 21, 2026. Grey represents the Franka robot; orange represents the target object. It is a software-rendered geometry preview, not an RTX screenshot. RTX rendering crashed during startup, and that issue remains unresolved. The robot in the public non-prehensile task has not yet been replaced with a UR5e.
 
-## 目录
+## Repository Layout
 
-- `author_release/`：公开非抓取仓库源码快照及本机兼容补丁。入口为 `run_public_release.sh`。
-- `dapl_ur5/`：历史六轴适配工程、UR5e 资产、测试和到点训练脚本。实验室身份与路径已脱敏；内部每日记录和交接文档未上传。
-- `vft/`：历史工程的隔离导入入口。
-- `docs/`：场景预览及源码来源。
+- `author_release/`: Source snapshot of the public non-prehensile repository with local compatibility patches. The launcher is `run_public_release.sh`.
+- `dapl_ur5/`: Historical six-axis adaptation code, UR5e assets, tests, and reaching-task training scripts. Laboratory identifiers and paths have been sanitized; internal daily logs and handoff documents are excluded.
+- `vft/`: Isolated import entry point for the historical project.
+- `docs/`: Scene preview and source provenance.
 
-## 运行说明
+## Running the Code
 
-这是源码快照，不是可以解压即用的完整运行环境。Python 环境、CUDA 编译工具、Isaac Lab 源码依赖、数据集、模型权重、标定原始文件与运行日志均未上传。
+This is a source snapshot, not a ready-to-run environment bundle. Python environments, CUDA build tools, Isaac Lab source dependencies, datasets, model weights, original calibration files, and runtime logs are excluded.
 
-作者公开环境使用 Isaac Sim 5.0、Isaac Lab 2.2.0；本机验证使用 PyTorch 2.7.0+cu128、FlashAttention 2.8.3、PyTorch3D 0.7.8。安装要求和下载链接见 [上游说明](author_release/README.md)，历史本机配置见 [LOCAL_SETUP.md](author_release/LOCAL_SETUP.md)。需要在新机器上重建 `.venv`，安装任务扩展，并设置 `DGN_DATA_ROOT`。
+The public environment uses Isaac Sim 5.0 and Isaac Lab 2.2.0. Local validation used PyTorch 2.7.0+cu128, FlashAttention 2.8.3, and PyTorch3D 0.7.8. See the [upstream README](author_release/README.md) for installation requirements and download links, and [LOCAL_SETUP.md](author_release/LOCAL_SETUP.md) for the historical local setup notes. On a new machine, recreate `.venv`, install the task extension, and set `DGN_DATA_ROOT`.
 
-完成依赖配置后，在 `author_release/` 中运行：
+After configuring the dependencies, run the following commands from `author_release/`:
 
 ```bash
 ./run_public_release.sh scripts/smoke_public_env.py --headless --num_envs 1 --steps 2
@@ -41,7 +41,7 @@
   --output runtime/current_environment_geometry.png
 ```
 
-使用公开策略前，还需下载上游说明中的 `model_46000.pt` 和 ICP 编码器权重到 `author_release/ckpts/`：
+To evaluate the public policy, first download `model_46000.pt` and the ICP encoder weights referenced in the upstream README into `author_release/ckpts/`, then run:
 
 ```bash
 ./run_public_release.sh scripts/eval.py --headless \
@@ -49,12 +49,12 @@
   --checkpoint ckpts/model_46000.pt
 ```
 
-`run_public_release.sh` 的 EULA 配置来自原机器用户已同意许可的安装流程；在新机器运行前，请自行阅读并接受 NVIDIA 的适用许可。
+The EULA setting in `run_public_release.sh` reflects the original user's acceptance during setup on the original machine. Before running it on another machine, review and accept the applicable NVIDIA license terms yourself.
 
-旧工程的 `config/lab_ur5.json` 已改为未配置模板，机器人地址是回环占位地址 `127.0.0.1`。运行实机工具前须自行填写设备参数；实机运动开关保持关闭。文档中的 `/path/to/` 也是占位路径。
+The historical project's `config/lab_ur5.json` is now an unconfigured template, with the loopback address `127.0.0.1` as the robot-address placeholder. Configure your own device parameters before using the hardware tools; physical motion remains disabled by default. Paths beginning with `/path/to/` in the documentation are also placeholders.
 
-## 下一步
+## Next Steps
 
-建立多物体接触场景和时间对齐的动力学数据采集，验证世界模型训练，再接入冻结编码器的 PPO 与交替训练。完成仿真方法验证后，再适配 UR5e 和真实感知/控制链路。
+Build multi-object contact scenes and collect time-aligned dynamics data. Validate world-model training, then integrate PPO with a frozen dynamics encoder and alternating world-model/policy training. After validating the method in simulation, adapt it to the UR5e and integrate physical perception and control.
 
-论文：https://arxiv.org/abs/2603.09882 。本仓库包含自主适配代码和第三方代码快照，不应标注为作者完整官方 DAPL 实现。
+Paper: https://arxiv.org/abs/2603.09882. This repository contains independently developed adaptation code and third-party source snapshots. It is not the authors' complete official DAPL implementation.
